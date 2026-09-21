@@ -2,7 +2,7 @@
   "instructions": "Tecof sayfa/CMS/ürün araçları. Yayın: publish_page / publish_cms_item (onaylı). Sayfa: get_site_context → list_components → create_page/update_page → get_preview_url. CMS: list_cms_collections → get_cms_collection → create_cms_item. Ürün: get_product → upsert_products (önce dryRun); \"active\" ANINDA CANLI. Ortak bileşenlere dokunma; id üretme; çok dilli alanları tüm dillerde doldur. Görsel: search_stock_photo/list_media/import_image → uploadValue. Silme/kredi/canlı işlemler onay ister (confirm:true).",
   "version": "1.0.0",
   "surface": "mcp",
-  "generatedAt": "2026-09-18T21:39:39.999Z",
+  "generatedAt": "2026-09-21T08:52:41.644Z",
   "tools": [
     {
       "name": "get_site_context",
@@ -1948,6 +1948,16 @@
             "minLength": 1,
             "description": "URL/anahtar slug'ı — sunucu normalize eder (ör. 'blog')"
           },
+          "slugs": {
+            "description": "Dil bazlı adres önekleri { en: 'blog-en' } — slug kanonik kalır (2026-09-21)",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "name": {
             "description": "Panelde görünen ad",
             "anyOf": [
@@ -2296,6 +2306,16 @@
           },
           "slug": {
             "type": "string"
+          },
+          "slugs": {
+            "description": "Dil bazlı adres önekleri { en: 'blog-en' } — verilirse tamamı değişir ({} temizler)",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "name": {
             "anyOf": [
@@ -2767,6 +2787,16 @@
             "type": "string",
             "minLength": 1
           },
+          "slugs": {
+            "description": "Dil bazlı adresler { en: 'first-post' } — slug kanonik (varsayılan dil) kalır; verilmeyen dil kanoniği kullanır",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "data": {
             "type": "object",
             "propertyNames": {
@@ -2919,6 +2949,16 @@
           "slug": {
             "description": "Yeni adres — yayındaki içerikte eski adres 404 verir",
             "type": "string"
+          },
+          "slugs": {
+            "description": "Dil bazlı adresler { en: 'first-post' } — verilirse TÜM dil adresleri bununla değişir (boş {} temizler)",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "data": {
             "type": "object",
@@ -9251,6 +9291,196 @@
       "meta": {}
     },
     {
+      "name": "update_email_template",
+      "module": "marketing",
+      "title": "E-posta şablonunu düzenle (AI'sız)",
+      "description": "E-posta şablonunda KESİN değişiklik yapar — AI yok, kredi yok: ad, konu, önizleme metni, durum (draft/active), emoji, tema renkleri, blok içeriği. Önce get_email_template ile blok id'lerini alın. blockUpdates ile tek tek blok değiştirin (props üzerine yazılır; remove/moveTo), blocks ile TÜM listeyi yeniden verin (ikisi birlikte olmaz). Yaratıcı yeniden yazım/çeviri için improve_email_template. status:'active' onay ister: aynı preset'in diğer aktif şablonu taslağa düşer ve bağlı otomasyon/kampanyalar yeni sürümü gönderir. Yalnız-HTML (eski) şablonda yalnız ad/konu/önizleme/durum/emoji değişir. Değişiklik yoksa kayıt yapılmaz (noChange). template = id ya da ad.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "template": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Şablon id'si (24 hex) ya da adı"
+          },
+          "name": {
+            "description": "Yeni şablon adı",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "subject": {
+            "description": "Yeni konu satırı (merge tag kullanılabilir: {{customer.firstName}})",
+            "type": "string",
+            "maxLength": 240
+          },
+          "previewText": {
+            "description": "Gelen kutusu önizleme metni",
+            "type": "string",
+            "maxLength": 300
+          },
+          "status": {
+            "description": "active = gönderimlerde kullanılır (onay ister); draft = pasif",
+            "type": "string",
+            "enum": [
+              "active",
+              "draft"
+            ]
+          },
+          "emoji": {
+            "description": "Liste simgesi",
+            "type": "string",
+            "maxLength": 16
+          },
+          "theme": {
+            "type": "object",
+            "properties": {
+              "primaryColor": {
+                "type": "string",
+                "maxLength": 9
+              },
+              "backgroundColor": {
+                "type": "string",
+                "maxLength": 9
+              },
+              "contentBackgroundColor": {
+                "type": "string",
+                "maxLength": 9
+              },
+              "textColor": {
+                "type": "string",
+                "maxLength": 9
+              },
+              "mutedTextColor": {
+                "type": "string",
+                "maxLength": 9
+              },
+              "fontFamily": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "borderRadius": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 32
+              }
+            },
+            "description": "Tema yaması — yalnız verilen alanlar değişir (hex renkler, ör. #0ea5e9)"
+          },
+          "blocks": {
+            "description": "Tüm blok listesinin YERİNE geçer",
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "description": "Mevcut blok id'si (korunur); verilmezse üretilir",
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "logo",
+                    "heading",
+                    "text",
+                    "button",
+                    "image",
+                    "divider",
+                    "spacer",
+                    "social",
+                    "coupon",
+                    "product"
+                  ]
+                },
+                "props": {
+                  "description": "Blok prop'ları: text/level/color/align/fontSize (heading, text); label/href/backgroundColor/color (button); src/alt/href/width (image, logo); code/eyebrow/description (coupon); title/links[{network,label,url}] (social); height (spacer)",
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "required": [
+                "type"
+              ]
+            }
+          },
+          "blockUpdates": {
+            "description": "Mevcut bloklarda id ile nokta değişiklik",
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "description": "get_email_template'in döndürdüğü blok id'si"
+                },
+                "props": {
+                  "description": "Bu prop'lar mevcutların ÜZERİNE yazılır; verilmeyenler kalır",
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                },
+                "remove": {
+                  "description": "true → blok silinir",
+                  "type": "boolean"
+                },
+                "moveTo": {
+                  "description": "Bloğu bu sıraya taşı (0 = en üst)",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "confirm": {
+            "description": "Onay bayrağı — araç 409 confirmation-required döndüyse true (+ confirmId) ile tekrar çağırın; istenmediyse gerekmez",
+            "type": "boolean",
+            "const": true
+          },
+          "confirmId": {
+            "description": "confirmation-required yanıtındaki confirmId",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "requires": {
+        "scopes": [
+          "marketing:write"
+        ],
+        "feature": "ecommerceEnabled"
+      },
+      "confirm": null,
+      "credit": null,
+      "timeoutMs": 300000,
+      "meta": {}
+    },
+    {
       "name": "list_shipping_profiles",
       "module": "settings",
       "title": "Kargo profillerini listele",
@@ -11998,6 +12228,7 @@
               "security",
               "apiToken",
               "code",
+              "assistant",
               "tool"
             ]
           },
@@ -12053,6 +12284,73 @@
       "requires": {
         "scopes": [
           "analytics:read"
+        ],
+        "feature": null
+      },
+      "confirm": null,
+      "credit": null,
+      "timeoutMs": 300000,
+      "meta": {}
+    },
+    {
+      "name": "list_agent_instructions",
+      "module": "general",
+      "title": "Ajan talimatlarını listele",
+      "description": "Mağaza sahibinin asistana yazdığı kalıcı talimatları (başlık, etkin mi, özet, referans görsel sayısı) listeler. İçerik, ürün, kampanya ya da tasarım üretmeden önce bu tercihleri uygula; tam metin için get_agent_instruction. Yazma aracı yoktur — talimatlar panelden yönetilir.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "enabledOnly": {
+            "description": "Yalnız etkin talimatlar (varsayılan true)",
+            "type": "boolean"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "requires": {
+        "scopes": [
+          "memory:read"
+        ],
+        "feature": null
+      },
+      "confirm": null,
+      "credit": null,
+      "timeoutMs": 300000,
+      "meta": {}
+    },
+    {
+      "name": "get_agent_instruction",
+      "module": "general",
+      "title": "Ajan talimatını oku",
+      "description": "Bir ajan talimatının tam metnini ve referans görsel adreslerini döner (id list_agent_instructions'tan ya da prompt'taki [id:…] etiketinden). Referans görselleri import_image / generate_product_image / update_page çağrılarında doğrudan URL olarak kullan.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "requires": {
+        "scopes": [
+          "memory:read"
         ],
         "feature": null
       },
