@@ -248,7 +248,9 @@ Aşağıdakiler `local` modda yoktur; tanım ve şema backend kataloğundan geli
 
 Aşağıdaki 26 araç `local` modun kendi tanımlarıdır. `remote` modda liste backend kataloğundan gelir:
 aynı 26 araç (aynı ad/şema) + domain, sipariş, müşteri, pazarlama, ayar, tema/kod ve genel modüllerin
-araçları ve backend'e eklenen her yeni araç — bkz. [remote modda öne çıkan katalog araçları](#remote-modda-öne-çıkan-katalog-araçları).
+araçları, 2026-09-28'den beri `seo`, `translation`, `merchandising`, `pricing`, `inventory`, `fulfillment`,
+`email`, `analytics`, `integrations`, `account` modülleri (snapshot: 238 araç; `TECOF_TOOLSETS` bu adları da alır)
+ve backend'e eklenen her yeni araç — bkz. [remote modda öne çıkan katalog araçları](#remote-modda-öne-çıkan-katalog-araçları).
 
 | Tool | Girdi | Ne yapar |
 |---|---|---|
