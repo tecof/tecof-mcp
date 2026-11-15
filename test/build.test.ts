@@ -126,6 +126,16 @@ describe("buildDocument — FeaturesSection + Card + Title", () => {
         expect(codes).toContain("unknown-slot@sections[2].slots.bogus");
     });
 
+    it("sharedComponentId: 24 haneli kimlik kabul edilir (ortak bileşene bağlama), biçim hatası shared-component", async () => {
+        const c = await ctx();
+        const ok = buildDocument([{ type: "FeaturesSection", props: { sharedComponentId: "6a902318edec1d6857969bf5" }, slots: { itemsSlot: [] } }], c);
+        expect(ok.errors).toEqual([]);
+        expect(ok.document.content[0].props.sharedComponentId).toBe("6a902318edec1d6857969bf5");
+        const bad = buildDocument([{ type: "FeaturesSection", props: { sharedComponentId: 42 } } as any], c);
+        expect(bad.errors.map((e) => `${e.code}@${e.path}`)).toEqual(["shared-component@sections[0].props.sharedComponentId"]);
+        expect(bad.errors[0].message).toContain("24 haneli");
+    });
+
     it("props içine yazılmış slot dizisi slots'a taşınır (uyarı); bilinmeyen prop uyarı; className serbest", async () => {
         const c = await ctx();
         const r = buildSection(

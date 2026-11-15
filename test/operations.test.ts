@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyOperations } from "../src/document/operations.js";
-import { extractLayout, applyLayout, layoutIds } from "../src/document/layout.js";
+import { extractLayout, applyLayout, layoutIds, layoutSummary } from "../src/document/layout.js";
 import type { TecofDocument } from "../src/types.js";
 import { LANG, loadFixtureCatalog } from "./helpers/fixtures.js";
 
@@ -205,6 +205,39 @@ describe("layoutFrom — extractLayout", () => {
         applyLayout(doc, layout);
         expect(doc.content.map((n) => n.type)).toEqual(["Header", "FeaturesSection", "Footer"]);
         expect(doc.zones["hdr00001:logoSlot"]).toHaveLength(1);
+    });
+
+    it("baştaki ARDIŞIK ortak blok (PromoBar → Header) sırasıyla taşınır; Header sonrası ortak düğüm taşınmaz", () => {
+        const doc = baseDoc();
+        doc.content.unshift({ type: "PromoBar", props: { id: "promo001", sharedComponentId: "master-p" } });
+        doc.zones["promo001:itemsSlot"] = [{ type: "Title", props: { id: "pttl0001" } }];
+        const layout = extractLayout(doc);
+        expect(layout.header?.node.props.id).toBe("hdr00001");
+        expect(layout.leading!.map((p) => p.node.type)).toEqual(["PromoBar", "Header"]);
+        expect(layout.warnings).toEqual([]);
+        expect(layoutSummary(layout)).toEqual({ header: "Header", footer: "Footer", leading: ["PromoBar", "Header"] });
+        expect(layoutIds(layout)).toEqual(expect.arrayContaining(["promo001", "pttl0001", "hdr00001", "logo0001", "ftr00001"]));
+        const target: TecofDocument = { root: { props: {} }, content: [{ type: "FeaturesSection", props: { id: "f1" } }], zones: {} };
+        applyLayout(target, layout);
+        expect(target.content.map((n) => n.type)).toEqual(["PromoBar", "Header", "FeaturesSection", "Footer"]);
+
+        const after = baseDoc();
+        after.content.splice(1, 0, { type: "CtaBanner", props: { id: "cta00001", sharedComponentId: "master-c" } });
+        expect(extractLayout(after).leading!.map((p) => p.node.type)).toEqual(["Header"]);
+
+        /* ortak olmayan ilk düğümde durulur */
+        const blocked = baseDoc();
+        blocked.content.unshift({ type: "PromoBar", props: { id: "promo001" } });
+        expect(extractLayout(blocked).header).toBeNull();
+        expect(extractLayout(blocked).reasons.header).toBe("missing");
+
+        /* gövdesiz/footersız kaynak [PromoBar, Header]: son düğüm Footer değilse Header kaybolmaz */
+        const headOnly = extractLayout({ root: { props: {} }, content: [
+            { type: "PromoBar", props: { id: "promo001", sharedComponentId: "master-p" } },
+            { type: "Header", props: { id: "hdr00001", sharedComponentId: "master-h" } },
+        ], zones: {} });
+        expect(headOnly.leading!.map((p) => p.node.type)).toEqual(["PromoBar", "Header"]);
+        expect(headOnly.reasons).toEqual({ header: null, footer: "missing" });
     });
 
     it("ortak olmayan Header kopyalanmaz + uyarı; Header yoksa uyarı", () => {

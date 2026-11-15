@@ -478,7 +478,7 @@ describe("remote mod — hibrit sayfa araçları", () => {
         const dry = await client.callTool("create_page", { slug: "x", title: "X", sections: [{ type: "FeaturesSection" }], dryRun: true });
         expect(dry.isError).toBe(false);
         expect(dry.data.dryRun).toBe(true);
-        expect(dry.data.layout).toEqual({ header: "Header", footer: "Footer" });
+        expect(dry.data.layout).toEqual({ header: "Header", footer: "Footer", leading: ["Header"] });
         const dryCall = reg.calls.filter((c) => c.method === "POST" && c.path === "/api/v1/tools/create_page")[1];
         expect(dryCall.body.dryRun).toBe(true);
     });

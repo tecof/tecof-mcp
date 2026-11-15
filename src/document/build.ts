@@ -280,8 +280,17 @@ function buildInner(section: Section, ctx: BuildContext, opts: BuildSectionOptio
                 continue;
             }
 
+            /* Var olan ortak bileşeni sayfaya BAĞLAMAK serbest — backend build.ts ile aynı kural
+               (2026-09-19; istemci kopyası 2026-11-15'te eşitlendi). Master'ı ezme riski yok: API/MCP
+               kaydı deresolve'u `updateMasters:false` ile çağırır (düğüm ref'e indirgenir, içerik
+               master'dan gelir); backend pageDraftService referansın bu mağazada varlığını ve tip
+               eşleşmesini doğrular. Burada yalnız biçim. */
             if (key === "sharedComponentId") {
-                sink.errors.push({ code: "shared-component", path: propPath, message: "sharedComponentId ajan tarafından yazılamaz; ortak bileşenler panelden yönetilir." });
+                if (typeof value === "string" && /^[a-f0-9]{24}$/i.test(value)) {
+                    props[key] = value;
+                } else {
+                    sink.errors.push({ code: "shared-component", path: propPath, message: "sharedComponentId 24 haneli ortak bileşen kimliği olmalı (list_symbols / get_symbol → instanceNode)." });
+                }
                 continue;
             }
 

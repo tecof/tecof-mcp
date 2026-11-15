@@ -19,7 +19,7 @@ import type { CatalogSnapshot } from "../catalog/index.js";
 import type { ServerContext, SiteContext } from "../context.js";
 import { buildDocument } from "../document/build.js";
 import { normalizeLanguageValue, type IssueSink } from "../document/fields.js";
-import { applyLayout, extractLayout, layoutIds, type ExtractedLayout } from "../document/layout.js";
+import { applyLayout, extractLayout, layoutIds, layoutSummary, type ExtractedLayout } from "../document/layout.js";
 import { buildOutline } from "../document/outline.js";
 import { validateDocument } from "../document/validate.js";
 import type { Issue, LangValue, TecofDocument } from "../types.js";
@@ -82,7 +82,7 @@ export async function prepareCreatePage(ctx: ServerContext, args: Omit<CreatePag
 
     // ── 1) Layout (Header/Footer) ─────────────────────────────────
     const layoutRef = (layoutFrom ?? "home").trim();
-    let layout: ExtractedLayout = { header: null, footer: null, warnings: [] };
+    let layout: ExtractedLayout = { header: null, footer: null, leading: [], warnings: [], reasons: { header: null, footer: null } };
     if (layoutRef && layoutRef !== "none") {
         try {
             const source = await api.getPage(layoutRef, { themeId: site.themeId });
@@ -163,7 +163,7 @@ export function registerCreatePage(server: McpServer, ctx: ServerContext) {
                     ...(localizedSlugs ? { slugs: localizedSlugs } : {}),
                     ...(localizedTitles ? { titles: localizedTitles } : {}),
                     outline,
-                    layout: { header: layout.header?.node.type ?? null, footer: layout.footer?.node.type ?? null },
+                    layout: layoutSummary(layout),
                     warnings: allWarnings,
                     document: doc,
                 });

@@ -19,6 +19,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { ServerContext } from "../context.js";
 import { formatIssueLines, wrapTool } from "../tools/_shared.js";
+import { layoutSummary } from "../document/layout.js";
 import { CreatePageInputSchema, prepareCreatePage } from "../tools/create_page.js";
 import { prepareUpdatePage, UpdatePageInputSchema } from "../tools/update_page.js";
 import { asObject, progressForwarder, remoteErrorResult, remoteOkResult, type McpCallCtx } from "./registerRemoteTools.js";
@@ -76,7 +77,7 @@ export function registerHybridCreatePage(server: McpServer, ctx: ServerContext) 
             const data = mergeWarnings(asObject(r.data), localWarnings);
             /* dryRun'da yerel araç Header/Footer kaynağını da söyler; sunucu `document`
                yolunda layout uygulamadığı için bunu biz ekliyoruz. */
-            if (dryRun) data.layout = { header: layout.header?.node.type ?? null, footer: layout.footer?.node.type ?? null };
+            if (dryRun) data.layout = layoutSummary(layout);
             return remoteOkResult({ ...r, data });
         })
     );

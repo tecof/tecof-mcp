@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Değişti (2026-11-15 — YAYINLANMADI; sürüm/yayın sahipte)
+- `create_page` / yazarlık biçimi: `props.sharedComponentId` artık 24 haneli ortak bileşen kimliğiyse
+  kabul edilir (backend `app/src/tools/document/build.ts` kuralıyla eşitlendi; biçim hatasında aynı
+  `shared-component` kodu). Ortak bileşen `layoutFrom:"none"` + `sections` içinde bağlanabilir.
+- `layoutFrom` (`src/document/layout.ts`): yalnız `content[0]` Header sayılmıyor; baştaki ARDIŞIK ortak
+  kök düğümler Header'a kadar (dahil) taşınır — ör. PromoBar → MegaHeader. dryRun `layout` özetine
+  `leading: string[]` eklendi (`header`/`footer` alanları aynı). Backend aynı düzeltmeyi aldı.
+  Son kök düğüm yalnız Footer tipliyse taramadan çıkarılır (gövdesiz `[PromoBar, Header]` kaynağında
+  Header kaybolmaz).
+
 - Snapshot 2026-09-14 öğlen yeniden üretildi: 154 araç (`theme_component_schemas` eklendi; `theme_deploy_status`/`theme_deploy_logs` şemalarında `deploymentId` biçim kuralı).
 
 ### Değişti

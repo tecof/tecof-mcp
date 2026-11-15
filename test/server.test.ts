@@ -217,7 +217,7 @@ describe("create_page", () => {
         const dry = await client.callTool("create_page", { slug: "p2", title: "P2", sections, dryRun: true });
         expect(dry.isError).toBe(false);
         expect(dry.data.dryRun).toBe(true);
-        expect(dry.data.layout).toEqual({ header: "Header", footer: "Footer" });
+        expect(dry.data.layout).toEqual({ header: "Header", footer: "Footer", leading: ["Header"] });
         expect(backend.calls.filter((c) => c.method === "POST" && c.url.endsWith("/pages"))).toHaveLength(1);
 
         const other = await client.callTool("create_page", { slug: "p3", title: "P3", sections, layoutFrom: "yok-sayfa", dryRun: true });
