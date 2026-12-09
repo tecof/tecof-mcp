@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Değişti (2026-12-09 — YAYINLANMADI; sürüm/yayın sahipte)
+- `src/remote/catalog.snapshot.json` backend `mcp` kataloğundan yeniden üretildi
+  (`npm run -s tools:list -- --json`, backend working tree): 238 → 246 araç, 20 aracın tanımı değişti,
+  kaldırılan araç yok. Önceki görüntü 2026-09-28 tarihliydi.
+  - Yeni araçlar: `get_tecof_guide`, `web_search`, `set_node_styles`, `list_app_tools` / `call_app_tool` /
+    `run_app_tool`, `list_marketing_consents` / `set_marketing_consent`.
+  - **"A alana B hediye" otomatik indirimi** ("kaban alana 2 triko hediye"):
+    `create_automatic_discount` → `giftProductNames`, `giftCategoryNames`, `maxUsesPerOrder`;
+    `update_automatic_discount` → `maxUsesPerOrder`; `list_automatic_discounts` çıktısı → `scopeNames`,
+    `gift`, `giftNames`; `simulate_cart_pricing` çıktısı → `giftOffers` (kazanılan / kullanılan / kalan
+    hediye hakkı, hediye ürün adlarıyla); `discount_conflict_check` → hediye kümesi boşalmış kampanya.
+    Kurallar: backend `docs/modules/AUTOMATIC_DISCOUNTS.md`.
+- ⚠ Yayın sırası: bu görüntü backend'in henüz yayınlanmamış hediye ürün alanlarını içerir. Paket, backend
+  o değişiklikle yayına çıkmadan yayınlanmamalıdır; aksi hâlde çevrimdışı katalogdan okunan
+  `giftProductNames` alanını eski sunucu tanımaz. Canlı katalog her zaman önceliklidir.
+- Doğrulama: `npm run typecheck` 0 hata, `npm test` 126/126. Canlı backend'e karşı `npm run smoke`
+  çalıştırılmadı.
+
 ### Değişti (2026-11-15 — YAYINLANMADI; sürüm/yayın sahipte)
 - `create_page` / yazarlık biçimi: `props.sharedComponentId` artık 24 haneli ortak bileşen kimliğiyse
   kabul edilir (backend `app/src/tools/document/build.ts` kuralıyla eşitlendi; biçim hatasında aynı
